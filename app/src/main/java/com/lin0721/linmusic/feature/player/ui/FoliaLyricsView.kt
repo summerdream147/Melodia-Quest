@@ -44,15 +44,8 @@ private const val DIAG_JS =
     "var s=document.querySelector('[data-engine-stage]');" +
     "o.stage=s?{w:s.clientWidth,h:s.clientHeight}:null;" +
     "var cs=s?s.querySelectorAll('canvas'):[];o.canvases=[];" +
-    "for(var i=0;i<cs.length;i++){var c=cs[i],g=null;" +
-    "try{g=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}" +
-    "o.canvases.push({w:c.width,h:c.height,cw:c.clientWidth,ch:c.clientHeight,gl:!!g,lost:g&&g.isContextLost?g.isContextLost():null});}" +
-    "var p=document.createElement('canvas'),pg=null;" +
-    "try{pg=p.getContext('webgl2')||p.getContext('webgl')}catch(e){o.glErr=String(e)}" +
-    "o.glAvail=!!pg;" +
-    "if(pg){var d=pg.getExtension('WEBGL_debug_renderer_info');o.glRenderer=d?pg.getParameter(d.UNMASKED_RENDERER_WEBGL):pg.getParameter(pg.RENDERER);}" +
-    "var n=window.FoliaRender&&window.FoliaRender.inspect?window.FoliaRender.inspect():null;" +
-    "if(n){o.t=n.time;o.style=n.style;o.idx=n.currentLineIndex;o.text=n.currentText;o.layout=n.layout;}" +
+    "for(var i=0;i<cs.length;i++){var c=cs[i];" +
+    "o.canvases.push({w:c.width,h:c.height,cw:c.clientWidth,ch:c.clientHeight});}" +
     "return JSON.stringify(o)}catch(e){return 'diag-err:'+((e&&e.message)||e)}})()"
 
 /**
@@ -83,6 +76,7 @@ fun FoliaLyricsView(
     coverUrl: String = "",
     trackId: String = "",
     durationMs: Long = 0L,
+    backgroundOverride: String? = null,
     stereo: Boolean = false,
     stereoDepth: Float = 14f,
     stereoBg: Float = 0f,
@@ -264,7 +258,7 @@ fun FoliaLyricsView(
                         @JavascriptInterface fun error(message: String) { Log.d("FoliaWeb", "layer2 error $message") }
                         @JavascriptInterface fun tuning(payload: String) { }
                     }, "FoliaBridge")
-                    loadUrl(ENGINE_BASE_URL + "stage.html")
+                    loadUrl(ENGINE_BASE_URL + "stage.html?nobg=1")
                 }.also { webView2 = it }
             }
         )
@@ -361,19 +355,22 @@ fun FoliaLyricsView(
                     textScaleNow, offsetNow, reducedNow, fpsNow, backgroundNow, tuningsNow,
                     trackIdNow, titleNow, artistNow, coverNow, durationNow
                 )
-                pushAll("window.FoliaRender.accept($snap)", "full rev=$revision lines=${lyricsNow.size}") {
-                    lastLinesSig = "\u0000"
+                pushToFolia(wv, "window.FoliaRender.accept($snap)", "full rev=$revision lines=${lyricsNow.size}") { lastLinesSig = "\u0000" }
+                val v2f = webView2
+                if (v2f != null && page2Ready) {
+                    val snapL = buildSnapshotJson(lyricsNow, t, playing, modeNow, revision, clockRevision, textScaleNow, offsetNow, reducedNow, fpsNow, backgroundNow, tuningsNow, trackIdNow, titleNow, artistNow, coverNow, durationNow, backgroundOverride = "common")
+                    pushToFolia(v2f, "window.FoliaRender.accept($snapL)", "", { lastLinesSig = "\u0000" })
                 }
             } else {
                 tick++
-                if (tick % 4 == 0) {
+                if (tick % 2 == 0) {
                     val sentAt = System.currentTimeMillis()
                     val s = "{\"position\":$t,\"playing\":$playing,\"speed\":1,\"sentAt\":$sentAt,\"clockRevision\":$clockRevision}"
                     val v2a = webView2; if (v2a != null && page2Ready) pushToFolia(v2a, "window.FoliaRender.accept($s)", "", { lastLinesSig = "\u0000" }) else pushToFolia(wv, "window.FoliaRender.accept($s)", "", { lastLinesSig = "\u0000" })
                     if (tick % 20 == 0) Log.d("FoliaWeb", "snap t=$t playing=$playing")
                 }
             }
-            if (tick % 10 == 0) {
+            if (tick % 120 == 0) {
                 wv.evaluateJavascript(DIAG_JS) { r -> Log.d("FoliaWeb", "diag $r") }
             }
             delay(500)
@@ -465,6 +462,7 @@ internal fun buildSnapshotJson(
     artist: String = "",
     cover: String = "",
     durationMs: Long = 0L,
+    backgroundOverride: String? = null,
 ): String {
     val valid = lyrics.filter { it.text.isNotBlank() }
     val lines = JSONArray()
@@ -526,7 +524,7 @@ internal fun buildSnapshotJson(
     settings.put("offsetMs", offsetMs)
     settings.put("textScale", textScale.toDouble())
     settings.put("reducedMotion", reducedMotion)
-    settings.put("background", background)
+    settings.put("background", backgroundOverride ?: background)
     runCatching { settings.put("tunings", JSONObject(tunings)) }
     // 不要 Folia 自带的上一首/播放/下一首按钮（由 Melodia 的底部胶囊负责播放控制）。
     settings.put("nativeControls", true)

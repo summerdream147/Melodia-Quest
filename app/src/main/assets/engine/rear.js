@@ -180,7 +180,7 @@ function Background(){
   if(!state)return null;
   return h(Backdrop,{state,awake});
 }
-function Backdrop({state,awake}){
+function Backdrop({state,awake}){if(new URLSearchParams(location.search).has('nobg'))return null;
   const config=state.settings,cover=state.track?.cover??null;
   if(config.style==='nebbia'&&config.tunings?.nebbia?.behind!=='backdrop')return null;
   if(config.background==='monet')return h('div',{'data-background-mode':'monet',style:{position:'absolute',inset:0,overflow:'hidden',background:'#0b1020'}},h(CoverBackdrop,{cover,awake,playing:state.playing,reduced:config.reducedMotion}));
