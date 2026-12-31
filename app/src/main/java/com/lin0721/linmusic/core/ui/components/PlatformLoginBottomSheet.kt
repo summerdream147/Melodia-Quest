@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.core.ui.components
 
 import android.graphics.Bitmap
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
@@ -123,7 +124,8 @@ fun PlatformLoginBottomSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MelodiaSpacing.lg)
-                .padding(bottom = 48.dp),
+                .padding(bottom = 48.dp)
+                .padding(bottom = LocalBottomOverlayInset.current),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(

@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import org.koin.compose.koinInject
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import com.lin0721.linmusic.core.plugin.PluginPagePlacement
 import com.lin0721.linmusic.core.plugin.settingsPage
 import com.lin0721.linmusic.core.plugin.PluginPageHost
@@ -391,6 +392,7 @@ private fun PluginPreviewSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MelodiaSpacing.lg)
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             Text(manifest.name, color = MelodiaColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)

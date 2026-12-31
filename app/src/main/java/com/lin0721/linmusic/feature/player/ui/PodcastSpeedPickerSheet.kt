@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.player.ui
 
 import androidx.compose.animation.AnimatedContent
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -189,6 +190,7 @@ fun PodcastSpeedPickerSheet(
                     }
                 }
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

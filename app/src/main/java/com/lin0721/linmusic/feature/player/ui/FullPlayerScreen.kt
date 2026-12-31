@@ -644,6 +644,7 @@ private fun FullPlayerScreenContent(
     val fullScreenLyricLineSpacing by settingsPreferences.fullScreenLyricLineSpacing.collectAsStateWithLifecycle(initialValue = 24)
     val fullScreenLyricSecondarySpacing by settingsPreferences.fullScreenLyricSecondarySpacing.collectAsStateWithLifecycle(initialValue = 6)
     val fullScreenLyricKeepScreenOn by settingsPreferences.fullScreenLyricKeepScreenOn.collectAsStateWithLifecycle(initialValue = false)
+    val fullScreenLyricCenterFirstLine by settingsPreferences.fullScreenLyricCenterFirstLine.collectAsStateWithLifecycle(initialValue = false)
 
     val hasTranslation = remember(songDetailState.lyrics) { songDetailState.lyrics.any { it.translation != null } }
     val hasRoma = remember(songDetailState.lyrics) { songDetailState.lyrics.any { it.roma != null } }
@@ -2012,9 +2013,9 @@ private fun FullPlayerScreenContent(
                 onAmllLyricsEnabledChange = { enabled ->
                     coroutineScope.launch { settingsPreferences.saveAmllLyricsEnabled(enabled) }
                 },
-                keepScreenOn = fullScreenLyricKeepScreenOn,
-                onKeepScreenOnChange = { enabled ->
-                    coroutineScope.launch { settingsPreferences.saveFullScreenLyricKeepScreenOn(enabled) }
+                centerFirstLine = fullScreenLyricCenterFirstLine,
+                onCenterFirstLineChange = { enabled ->
+                    coroutineScope.launch { settingsPreferences.saveFullScreenLyricCenterFirstLine(enabled) }
                 },
                 onDismiss = { showLyricsSettingsSheet = false }
             )

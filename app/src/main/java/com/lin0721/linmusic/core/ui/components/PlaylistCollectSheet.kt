@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.core.ui.components
 
 import androidx.compose.animation.Crossfade
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -323,7 +324,7 @@ fun PlaylistCollectSheet(
                         )
                         else -> LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = with(density) { navBottomPx.toDp() } + DoneBarHeight * progress)
+                            contentPadding = PaddingValues(bottom = with(density) { navBottomPx.toDp() } + DoneBarHeight * progress + LocalBottomOverlayInset.current)
                         ) {
                             items(visiblePlaylists, key = { it.playlistId }) { item ->
                                 CollectTargetRow(
@@ -358,7 +359,7 @@ fun PlaylistCollectSheet(
                             contentPadding = PaddingValues(horizontal = 40.dp, vertical = 12.dp),
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .padding(bottom = with(density) { navBottomPx.toDp() } + MelodiaSpacing.md)
+                                .padding(bottom = with(density) { navBottomPx.toDp() } + MelodiaSpacing.md + LocalBottomOverlayInset.current)
                                 .alpha(progress)
                         ) {
                             Text(coreUi.done, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)

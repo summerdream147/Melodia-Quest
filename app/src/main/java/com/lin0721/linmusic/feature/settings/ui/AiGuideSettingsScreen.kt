@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import android.content.ClipboardManager
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -443,6 +444,7 @@ private fun AiGuideModelPickerSheet(
                 .fillMaxWidth()
                 .nestedScroll(rememberSheetUpwardLock(sheetState))
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(start = MelodiaSpacing.lg, end = MelodiaSpacing.lg, bottom = MelodiaSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(MelodiaSpacing.sm)
         ) {

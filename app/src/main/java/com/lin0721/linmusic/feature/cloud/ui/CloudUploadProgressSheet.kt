@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.cloud.ui
 
 import androidx.compose.foundation.layout.Column
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,6 +70,7 @@ fun CloudUploadProgressSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(horizontal = 20.dp)
                 .padding(bottom = MelodiaSpacing.md)
         ) {

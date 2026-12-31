@@ -59,7 +59,10 @@ import com.lin0721.linmusic.core.ui.theme.rememberMelodiaPlayerPanelWidth
 import com.lin0721.linmusic.core.ui.theme.LocalMelodiaPlayerPanelAtStart
 
 // 悬浮播放卡片 + 底部导航栏的实际占用高度，供各页面计算列表底部留白，避免内容被遮挡
-val LocalBottomOverlayInset = compositionLocalOf { 0.dp }
+// 注意：ModalBottomSheet 等 Dialog 是独立的组合窗口，读不到外层 CompositionLocalProvider 提供的值，
+// 会回退到这里声明的默认值。Quest 版底部胶囊固定占 96dp，因此默认值也设为 96dp，
+// 让弹层里的 .padding(bottom = LocalBottomOverlayInset.current) 也能正确留出胶囊高度。
+val LocalBottomOverlayInset = compositionLocalOf { 96.dp }
 
 // Expanded 下底栏与迷你条共用的固定高度，取迷你条自然高度（上下内边距 10dp×2 + 内容 52dp + 进度条 2dp），
 // 也是播放面板向上生长的起始高度。不用 IntrinsicSize：迷你条隐藏后导航栏会回落到自身较矮的高度

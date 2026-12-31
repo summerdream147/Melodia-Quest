@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.message.ui
 
 import androidx.compose.foundation.background
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,6 +167,7 @@ fun ShareToFriendSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             Column(

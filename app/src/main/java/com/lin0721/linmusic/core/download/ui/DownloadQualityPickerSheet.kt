@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.core.download.ui
 
 import androidx.compose.foundation.border
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -117,6 +118,7 @@ fun DownloadQualityPickerSheet(
                 .nestedScroll(nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(start = MelodiaSpacing.md, end = MelodiaSpacing.md, bottom = MelodiaSpacing.lg)
         ) {
             val strings = S.download

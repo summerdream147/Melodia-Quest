@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.playlist.ui
 
 import androidx.compose.foundation.clickable
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +43,7 @@ fun PlaylistSortSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             Text(

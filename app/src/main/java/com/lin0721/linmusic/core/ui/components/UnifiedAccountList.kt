@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.core.ui.components
 
 import androidx.compose.foundation.background
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -242,6 +243,7 @@ fun AddAccountPlatformSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.lg)
         ) {
             Text(

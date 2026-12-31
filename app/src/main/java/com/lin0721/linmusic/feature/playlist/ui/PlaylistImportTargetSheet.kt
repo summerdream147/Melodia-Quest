@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.playlist.ui
 
 import com.lin0721.linmusic.core.ui.components.showsPlatformBadge
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import com.lin0721.linmusic.core.ui.components.PlatformBadge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +65,7 @@ fun PlaylistImportTargetSheet(
                 .fillMaxWidth()
                 .padding(horizontal = MelodiaSpacing.lg)
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.lg)
         ) {
             Text(

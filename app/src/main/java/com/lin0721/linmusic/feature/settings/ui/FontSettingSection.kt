@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import android.content.Context
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -217,6 +218,7 @@ fun FontSettingSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
+                    .padding(bottom = LocalBottomOverlayInset.current)
                     .padding(horizontal = 20.dp, vertical = 12.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)

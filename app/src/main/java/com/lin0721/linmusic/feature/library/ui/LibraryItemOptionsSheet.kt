@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.library.ui
 
 import androidx.compose.foundation.clickable
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -74,6 +75,7 @@ fun LibraryItemOptionsSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             // 1. 顶部条目头部（封面 + 标题 + 副标题）

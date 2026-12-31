@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.player.share
 
 import androidx.compose.foundation.horizontalScroll
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,7 @@ internal fun ShareFontSheet(
         dragHandle = { MelodiaDragHandle() }
     ) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = MelodiaSpacing.lg),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = LocalBottomOverlayInset.current).padding(bottom = MelodiaSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(MelodiaSpacing.md)
         ) {
             Text(

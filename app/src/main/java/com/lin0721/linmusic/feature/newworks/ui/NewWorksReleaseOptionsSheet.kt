@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.newworks.ui
 
 import android.content.Intent
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
@@ -112,6 +113,7 @@ internal fun ReleaseOptionsSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
                 // 无垂直滚动容器，全展开时消费向上拖拽，保留下滑关闭
                 .pointerInput(sheetState) {

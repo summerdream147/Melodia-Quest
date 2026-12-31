@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.player.ui
 
 import android.content.Context
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import android.content.Intent
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -214,6 +215,7 @@ fun OutputDeviceSheet(
                 .nestedScroll(nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(start = MelodiaSpacing.lg, end = MelodiaSpacing.lg, bottom = MelodiaSpacing.lg)
         ) {
             Text(

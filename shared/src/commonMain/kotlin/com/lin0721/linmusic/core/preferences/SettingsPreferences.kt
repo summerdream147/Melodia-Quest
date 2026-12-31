@@ -249,6 +249,18 @@ class SettingsPreferences(
         // 全屏歌词自动隐藏控制组件，默认 false
         private val KEY_FULL_SCREEN_LYRIC_AUTO_HIDE_CONTROLS = booleanPreferencesKey("full_screen_lyric_auto_hide_controls")
         private val KEY_FULL_SCREEN_LYRIC_CENTER_FIRST_LINE = booleanPreferencesKey("full_screen_lyric_center_first_line")
+private val KEY_LYRIC_MOTION_STYLE = stringPreferencesKey("lyric_motion_style")
+private val KEY_FOLIA_MODE = stringPreferencesKey("folia_mode")
+private val KEY_FOLIA_RESOLUTION = stringPreferencesKey("folia_resolution")
+private val KEY_FOLIA_TEXT_SCALE = floatPreferencesKey("folia_text_scale")
+private val KEY_FOLIA_OFFSET_MS = intPreferencesKey("folia_offset_ms")
+private val KEY_FOLIA_REDUCED_MOTION = booleanPreferencesKey("folia_reduced_motion")
+private val KEY_FOLIA_FPS = intPreferencesKey("folia_fps")
+private val KEY_FOLIA_BACKGROUND = stringPreferencesKey("folia_background")
+private val KEY_FOLIA_TUNINGS = stringPreferencesKey("folia_tunings")
+private val KEY_FOLIA_STEREO = booleanPreferencesKey("folia_stereo")
+private val KEY_FOLIA_STEREO_DEPTH = floatPreferencesKey("folia_stereo_depth")
+private val KEY_FOLIA_STEREO_BG = floatPreferencesKey("folia_stereo_bg")
         // 歌词界面播放时保持屏幕常亮，默认 false
         private val KEY_FULL_SCREEN_LYRIC_KEEP_SCREEN_ON = booleanPreferencesKey("full_screen_lyric_keep_screen_on")
         // 全屏播放页信息卡片顺序与显隐，格式见 FullPlayerCardLayout
@@ -1303,6 +1315,51 @@ class SettingsPreferences(
             prefs[KEY_FULL_SCREEN_LYRIC_CENTER_FIRST_LINE] = enabled
         }
     }
+    // 歌词入场动效风格：pop(弹入) / drop(落下) / slide(滑入) / fade(淡入) / none(关闭)
+    val lyricMotionStyle: Flow<String> = dataStore.data.map { prefs ->
+        prefs[KEY_LYRIC_MOTION_STYLE] ?: "pop"
+    }
+
+    suspend fun saveLyricMotionStyle(style: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_LYRIC_MOTION_STYLE] = style
+        }
+    }
+    // Folia 歌词动效：visualizer theme id
+    val foliaMode: Flow<String> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_MODE] ?: "classic" }
+    suspend fun saveFoliaMode(mode: String) { dataStore.edit { it[KEY_FOLIA_MODE] = mode } }
+
+    // Folia 渲染分辨率：CSS zoom 值（0.5 高 / 1 标准 / 2 低）
+    val foliaResolution: Flow<String> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_RESOLUTION] ?: "0.75" }
+    suspend fun saveFoliaResolution(res: String) { dataStore.edit { it[KEY_FOLIA_RESOLUTION] = res } }
+    // Folia 歌词字号倍率（0.75 ~ 1.4，默认 1.0）
+    val foliaTextScale: Flow<Float> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_TEXT_SCALE] ?: 1.0f }
+    suspend fun saveFoliaTextScale(value: Float) { dataStore.edit { it[KEY_FOLIA_TEXT_SCALE] = value } }
+
+    // Folia 歌词时间微调（-3000 ~ 3000 ms，步进 50，默认 0）
+    val foliaOffsetMs: Flow<Int> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_OFFSET_MS] ?: 0 }
+    suspend fun saveFoliaOffsetMs(value: Int) { dataStore.edit { it[KEY_FOLIA_OFFSET_MS] = value } }
+
+    // Folia 减少动态效果（减少入场与背景运动，默认 false）
+    val foliaReducedMotion: Flow<Boolean> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_REDUCED_MOTION] ?: false }
+    suspend fun saveFoliaReducedMotion(value: Boolean) { dataStore.edit { it[KEY_FOLIA_REDUCED_MOTION] = value } }
+
+    // Folia 帧率（30 / 60 / 120，默认 60）
+    val foliaFps: Flow<Int> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_FPS] ?: 60 }
+    suspend fun saveFoliaFps(value: Int) { dataStore.edit { it[KEY_FOLIA_FPS] = value } }
+    // Folia 背景样式：common/latent/monet/nomand/sora，默认 common
+    val foliaBackground: Flow<String> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_BACKGROUND] ?: "common" }
+    suspend fun saveFoliaBackground(value: String) { dataStore.edit { it[KEY_FOLIA_BACKGROUND] = value } }
+    // Folia 各样式参数（tunings JSON，形如 {"classic":{...}}）
+    val foliaTunings: Flow<String> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_TUNINGS] ?: "{}" }
+    suspend fun saveFoliaTunings(value: String) { dataStore.edit { it[KEY_FOLIA_TUNINGS] = value } }
+    // Folia 双眼立体（Horizon OS SBS surface composition）：开关与每眼视差深度（px）
+    val foliaStereo: Flow<Boolean> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_STEREO] ?: true }
+    suspend fun saveFoliaStereo(value: Boolean) { dataStore.edit { it[KEY_FOLIA_STEREO] = value } }
+    val foliaStereoDepth: Flow<Float> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_STEREO_DEPTH] ?: 14f }
+    val foliaStereoBg: Flow<Float> = dataStore.data.map { prefs -> prefs[KEY_FOLIA_STEREO_BG] ?: -14f }
+    suspend fun saveFoliaStereoBg(value: Float) { dataStore.edit { it[KEY_FOLIA_STEREO_BG] = value } }
+    suspend fun saveFoliaStereoDepth(value: Float) { dataStore.edit { it[KEY_FOLIA_STEREO_DEPTH] = value } }
 
     // 歌词界面播放时保持屏幕常亮 Flow（默认关闭）
     val fullScreenLyricKeepScreenOn: Flow<Boolean> = dataStore.data.map { prefs ->

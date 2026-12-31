@@ -5,6 +5,10 @@ import com.lin0721.linmusic.core.ui.font.LocalMelodiaFonts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -65,6 +69,7 @@ fun FullScreenLyricsRow(
     secondaryMode: String = "translation",
     secondarySpacing: Int = 6,
     advancedKaraokeEffect: Boolean = true,
+    motionStyle: String = "pop",
     sungColor: Color? = null,
     harmonySungColor: Color? = null,
     harmonyUnsungColor: Color? = null,
@@ -177,6 +182,19 @@ fun FullScreenLyricsRow(
     )
     val blurDensity = LocalDensity.current.density
 
+    // ── JIZURA 风格入场动效 ─────────────────────────────────────────────
+    // 移植自 JIZURA（852wa/JIZURA）src/05_anim.js 的 pop 入场：
+    // outBack 回弹缩放 + outExpo 升起 + 淡入。整行成为当前行时播一次。
+    val enterProgress = remember { Animatable(1f) }
+    LaunchedEffect(isCurrent, motionStyle) {
+        if (isCurrent && motionStyle != "none") {
+            enterProgress.snapTo(0f)
+            enterProgress.animateTo(1f, tween(durationMillis = 560, easing = LinearEasing))
+        } else {
+            enterProgress.snapTo(1f)
+        }
+    }
+
     val widthFraction = if (effectiveAlignment == "center") 0.9f else 0.85f
     val paddingStart = when (effectiveAlignment) {
         "center" -> 24.dp
@@ -198,10 +216,33 @@ fun FullScreenLyricsRow(
                 .fillMaxWidth(widthFraction)
                 .padding(start = paddingStart, end = paddingEnd)
                 .graphicsLayer {
-                    translationY = springOffsetProvider()
-                    scaleX = animatedScale
-                    scaleY = animatedScale
-                    alpha = animatedAlpha
+                    val ep = enterProgress.value.coerceIn(0f, 1f)
+                    var extraScale = 1f
+                    var extraAlpha = 1f
+                    var extraY = 0f
+                    var extraX = 0f
+                    when (motionStyle) {
+                        "pop" -> {
+                            val p = jizuraOutBack(ep, 2.6f)
+                            extraScale = 0.72f + 0.28f * p
+                            extraAlpha = ep
+                            extraY = (1f - jizuraOutExpo(ep)) * 16.dp.toPx()
+                        }
+                        "drop" -> {
+                            extraY = -(1f - jizuraOutBack(ep, 1.9f)) * 44.dp.toPx()
+                            extraAlpha = ep
+                        }
+                        "slide" -> {
+                            extraX = (1f - jizuraOutExpo(ep)) * 32.dp.toPx()
+                            extraAlpha = ep
+                        }
+                        "fade" -> extraAlpha = ep
+                    }
+                    translationY = springOffsetProvider() + extraY
+                    translationX = extraX
+                    scaleX = animatedScale * extraScale
+                    scaleY = animatedScale * extraScale
+                    alpha = animatedAlpha * extraAlpha
                     transformOrigin = targetTransformOrigin
                     val blurPx = animatedBlurDp * blurDensity
                     renderEffect = if (blurPx > 0.5f && blurSupported) BlurEffect(blurPx, blurPx, TileMode.Decal) else null
@@ -380,4 +421,18 @@ private fun inkBoundsInRoot(layout: TextLayoutResult, coords: LayoutCoordinates)
         topLeft = coords.localToRoot(Offset(left, 0f)),
         bottomRight = coords.localToRoot(Offset(right, layout.size.height.toFloat()))
     )
+}
+
+// ── JIZURA （https://github.com/852wa/JIZURA）的缓动公式 ───────────────
+// 见 JIZURA src/01_util.js 的 J.E.outBack / outExpo，原样移植为 Float 版本。
+private fun jizuraOutBack(x: Float, s: Float = 1.9f): Float {
+    val t = x.coerceIn(0f, 1f)
+    val c = s + 1f
+    val d = t - 1f
+    return 1f + c * d * d * d + s * d * d
+}
+
+private fun jizuraOutExpo(x: Float): Float {
+    val t = x.coerceIn(0f, 1f)
+    return if (t >= 1f) 1f else 1f - Math.pow(2.0, (-10f * t).toDouble()).toFloat()
 }

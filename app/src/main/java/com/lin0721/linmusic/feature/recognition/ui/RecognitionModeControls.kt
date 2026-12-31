@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.recognition.ui
 
 import androidx.compose.foundation.background
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,6 +114,7 @@ internal fun RecognitionModeChooserSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(start = MelodiaSpacing.md, end = MelodiaSpacing.md, bottom = MelodiaSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import android.net.Uri
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -172,6 +173,7 @@ fun LyricFilterRulesSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(horizontal = MelodiaSpacing.lg)
                 .padding(bottom = MelodiaSpacing.lg)
         ) {

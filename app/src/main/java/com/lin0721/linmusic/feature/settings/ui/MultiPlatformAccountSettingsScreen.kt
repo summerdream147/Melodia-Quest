@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import androidx.compose.foundation.BorderStroke
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -205,6 +206,7 @@ fun MultiPlatformAccountSettingsView(viewModel: SettingsViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
+                    .padding(bottom = LocalBottomOverlayInset.current)
                     .padding(start = MelodiaSpacing.lg, end = MelodiaSpacing.lg, bottom = MelodiaSpacing.lg)
             ) {
                 Text(

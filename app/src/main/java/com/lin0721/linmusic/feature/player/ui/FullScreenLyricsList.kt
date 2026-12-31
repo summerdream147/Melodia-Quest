@@ -98,6 +98,7 @@ fun FullScreenLyricsList(
     gestureModifier: Modifier,
     modifier: Modifier = Modifier.fillMaxSize(),
     centerFirstLine: Boolean = false,
+    motionStyle: String = "pop",
     topInsetPx: Float = 0f,
     fontSize: Int = 22,
     // 插件声明的歌词样式，在用户设置之上叠加
@@ -189,6 +190,7 @@ fun FullScreenLyricsList(
         }
     }
 
+
     LaunchedEffect(currentIndex, lyrics, isUserScrolling, viewportHeightPx, fontSize, secondaryMode, lineSpacing, secondarySpacing, centerFirstLine, topInsetPx, springScrollEnabled) {
         if (isUserScrolling || viewportHeightPx <= 0f) return@LaunchedEffect
 
@@ -233,6 +235,7 @@ fun FullScreenLyricsList(
         }
         if (currentIndex !in lyrics.indices) return@LaunchedEffect
 
+
         if (centerFirstLine) {
             if (!useSpringScroll) {
                 lazyListState.springScrollToCentre(
@@ -262,28 +265,10 @@ fun FullScreenLyricsList(
             return@LaunchedEffect
         }
 
-        // 估算值以默认间距（行距 24dp、副文本距 6dp）为基准，按设置的差值修正
-        val itemStridePx = with(density) { (66 * fontScale + lineSpacing - 24).roundToInt().coerceAtLeast(1).dp.toPx() }
-        val linesAboveCentre = (viewportHeightPx / 2 / itemStridePx).toInt()
-
-        val targetIndex: Int
-        val desiredOffsetPx: Int
-        val fallbackScrollOffsetPx: Int
-        if (currentIndex < linesAboveCentre) {
-            targetIndex = 0
-            desiredOffsetPx = effectiveTopInsetPx.toInt()
-            fallbackScrollOffsetPx = 0
-        } else {
-            val current = lyrics[currentIndex]
-            val hasSecondary = current.backgroundLine != null || secondaryText(current, secondaryMode) != null
-            val itemHeightPx = with(density) {
-                ((if (hasSecondary) 96 + secondarySpacing - 6 else 54) * fontScale).roundToInt().coerceAtLeast(1).dp.toPx()
-            }
-            targetIndex = currentIndex
-            desiredOffsetPx = ((viewportHeightPx - itemHeightPx) / 2f).toInt()
-            fallbackScrollOffsetPx = -desiredOffsetPx
-        }
-
+        // 关闭「歌词首行居中」时：当前歌词行吸附在视口顶部（吸顶），而不是滚到屏幕居中
+        val targetIndex = currentIndex
+        val desiredOffsetPx = effectiveTopInsetPx.toInt()
+        val fallbackScrollOffsetPx = 0
         if (!useSpringScroll) {
             lazyListState.springScrollToCentreClassic(
                 targetIndex = targetIndex,
@@ -402,6 +387,7 @@ fun FullScreenLyricsList(
                         line = line,
                         isCurrent = isCurrent,
                         isCenterTarget = isCenterTarget,
+                        motionStyle = motionStyle,
                         distance = distance,
                         highlightColor = highlightColor,
                         sungColor = sungColor,

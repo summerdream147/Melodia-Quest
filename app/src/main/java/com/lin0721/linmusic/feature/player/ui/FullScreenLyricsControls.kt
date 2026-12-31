@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.player.ui
 
 import com.lin0721.linmusic.core.ui.theme.melodiaNumberStyle
+import com.lin0721.linmusic.LocalBottomOverlayInset
 
 import com.lin0721.linmusic.core.ui.components.MelodiaSwitch
 import com.lin0721.linmusic.core.ui.components.PlayPauseIcon
@@ -396,6 +397,8 @@ fun FullScreenLyricsSettingsSheet(
     onCenterFirstLineChange: (Boolean) -> Unit = {},
     keepScreenOn: Boolean = false,
     onKeepScreenOnChange: (Boolean) -> Unit = {},
+    motionStyle: String = "pop",
+    onMotionStyleChange: (String) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val motion = LocalUiMotion.current
@@ -442,6 +445,7 @@ fun FullScreenLyricsSettingsSheet(
                 .nestedScroll(nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(horizontal = MelodiaSpacing.lg)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
@@ -646,12 +650,7 @@ fun FullScreenLyricsSettingsSheet(
                             )
                         }
                         else -> {
-                            LyricCompactSwitchRow(
-                                title = lyricsStrings.autoHideTitle,
-                                subtitle = lyricsStrings.autoHideSubtitle,
-                                checked = autoHideControls,
-                                onCheckedChange = onAutoHideControlsChange
-                            )
+
 
                             LyricCompactSwitchRow(
                                 title = lyricsStrings.firstLineCenterTitle,
@@ -660,12 +659,34 @@ fun FullScreenLyricsSettingsSheet(
                                 onCheckedChange = onCenterFirstLineChange
                             )
 
-                            LyricCompactSwitchRow(
-                                title = lyricsStrings.keepScreenOnTitle,
-                                subtitle = lyricsStrings.keepScreenOnSubtitle,
-                                checked = keepScreenOn,
-                                onCheckedChange = onKeepScreenOnChange
+                            Text(
+                                text = "歌词入场动效",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                             )
+                            val motionOptions = listOf(
+                                "pop" to "弹入",
+                                "drop" to "落下",
+                                "slide" to "滑入",
+                                "fade" to "淡入",
+                                "none" to "关闭"
+                            )
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                motionOptions.forEachIndexed { mi, (key, label) ->
+                                    SegmentedButton(
+                                        selected = motionStyle == key,
+                                        onClick = { onMotionStyleChange(key) },
+                                        shape = SegmentedButtonDefaults.itemShape(index = mi, count = motionOptions.size),
+                                        colors = segmentedColors,
+                                        icon = {}
+                                    ) {
+                                        Text(text = label, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+
+
 
                         }
                     }
@@ -725,6 +746,7 @@ fun FullScreenControls(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
+            .padding(bottom = LocalBottomOverlayInset.current)
             .padding(horizontal = MelodiaSpacing.lg)
             .padding(bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -980,4 +1002,3 @@ fun FullScreenControls(
     }
 }
 }
-

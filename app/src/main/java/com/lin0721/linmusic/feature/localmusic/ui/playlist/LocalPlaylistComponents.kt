@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.localmusic.ui.playlist
 
 import androidx.compose.foundation.background
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -123,7 +124,7 @@ fun LocalPlaylistPickerSheet(
         shape = BottomSheetShape,
         dragHandle = { MelodiaDragHandle() }
     ) {
-        Column(modifier = Modifier.padding(bottom = MelodiaSpacing.xl)) {
+        Column(modifier = Modifier.padding(bottom = MelodiaSpacing.xl + LocalBottomOverlayInset.current)) {
             Text(
                 text = strings.addToLocalPlaylistTitle(single?.title, tracks.size),
                 color = MaterialTheme.colorScheme.onSurface,

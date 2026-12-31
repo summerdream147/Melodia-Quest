@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.playlist.ui
 
 import androidx.compose.foundation.background
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,6 +104,7 @@ fun AddMusicToPlaylistSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
         ) {
             // 顶栏：标题与关闭按钮
             Row(

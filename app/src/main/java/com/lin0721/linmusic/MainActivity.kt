@@ -192,6 +192,13 @@ class MainActivity : ComponentActivity() {
         val initialSkin = runCatching { runBlocking { skinRepository.load(initialThemeSettings.skinId(initialDark), initialDark) } }.getOrNull()
 
         setContent {
+            if (intent?.getBooleanExtra("debug_folia_stage", false) == true) {
+                com.lin0721.linmusic.quest.FoliaDebugStage(
+                    mode = intent?.getStringExtra("debug_folia_mode") ?: "classic",
+                    resolution = intent?.getStringExtra("debug_folia_resolution") ?: "1",
+                )
+                return@setContent
+            }
             val currentStrings by AppI18n.stringsFlow.collectAsState()
             val themeSettings by settingsPreferences.themeSettings.collectAsState(initial = initialThemeSettings)
             val onboardingCompleted by remember {

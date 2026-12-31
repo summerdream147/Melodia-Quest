@@ -1523,6 +1523,9 @@ fun MelodiaApp() {
             }
         }
 
+        // 全屏播放器 overlay 位于下方内容区 CompositionLocalProvider 之外，
+        // 这里单独提供底部浮层占用高度，让里的弹层也能为底部胶囊留白
+        CompositionLocalProvider(LocalBottomOverlayInset provides bottomOverlayHeight) {
         MelodiaFullPlayerOverlay(
             currentTrack = currentTrack,
             screenHeightPx = playerSheet.screenHeightPx,
@@ -1609,6 +1612,7 @@ fun MelodiaApp() {
             onLyricsControlsVisibilityChange = { isLyricsControlsVisible = it },
             modifier = Modifier.zIndex(1f)
         )
+        }
 
         // 放在 Toast 之前，识别页上仍能看到提示
         AnimatedVisibility(

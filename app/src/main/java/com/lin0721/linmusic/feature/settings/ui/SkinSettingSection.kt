@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import android.widget.Toast
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -327,6 +328,7 @@ private fun SkinPreviewSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MelodiaSpacing.lg)
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             Text(skin.name, color = MelodiaColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Melodia 动效设置</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b1020;color:#e5e8f0;font-family:system-ui,sans-serif}
+body{padding:16px 14px 36px}
+h1{font-size:20px;margin:0}
+.head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;background:#0b1020;padding:8px 0;margin:-8px 0}
+.sub{font-size:12px;color:#8793ab;margin-top:2px}
+.done{color:#e8be59;font-size:14px;padding:6px 10px;border-radius:10px;cursor:pointer}
+.sec{font-size:12px;color:#8793ab;margin:18px 4px 6px;font-weight:500}
+.card{background:rgba(255,255,255,.05);border-radius:20px;padding:6px 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;font-size:15px}
+.row+.row{border-top:1px solid rgba(255,255,255,.08)}
+.val{color:#e8be59;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 0}
+.chip{background:rgba(255,255,255,.07);border-radius:12px;padding:7px 6px;border:1px solid transparent;cursor:pointer}
+.chip.on{background:rgba(232,190,89,.16);border-color:#e8be59;color:#e8be59}
+.chip b{display:block;font-size:13px}
+.chip span{display:block;font-size:9px;color:#8793ab;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+select{background:#273147;color:#e5e8f0;border:0;border-radius:8px;padding:6px 8px;font-size:13px}
+input[type=range]{width:100%;accent-color:#e8be59}
+input[type=checkbox]{width:20px;height:20px;accent-color:#e8be59}
+.sl{margin:2px 0 8px}
+.sl label{display:flex;justify-content:space-between;font-size:15px;padding-top:10px}
+.danger{color:#e8be59;text-align:center;padding:14px;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="head"><h1>动效设置</h1><span class="done" onclick="closeIt()">完成</span></div>
+<div class="sub">选择歌词动效的样式与动态参数</div>
+
+<div class="sec">样式</div>
+<div class="card"><div id="styles" class="grid"></div></div>
+<div class="sec">背景样式</div>
+<div class="card"><div id="backgrounds" class="grid"></div></div>
+<div class="sec">样式参数</div>
+<div class="card"><div class="row" onclick="op()"><span>调整样式参数</span><span class="val">›</span></div></div>
+
+<div class="sec">画面</div>
+<div class="card">
+  <div class="sl"><label><span>歌词字号</span><span id="tsv" class="val"></span></label><input id="textScale" type="range" min="0.4" max="1.4" step="0.01" oninput="onTs(this)" onchange="set('textScale',this.value)"></div>
+  <div class="sl"><label><span>歌词时间微调</span><span id="ov" class="val"></span></label><input id="offsetMs" type="range" min="-3000" max="3000" step="50" oninput="onOv(this)" onchange="set('offsetMs',this.value)"></div>
+  <div class="row"><span>渲染分辨率</span><select id="resolution" onchange="set('resolution',this.value)"></select></div>
+  <div class="row"><span>帧率设置</span><select id="fps" onchange="set('fps',this.value)"></select></div>
+</div>
+
+<div class="sec">动画</div>
+<div class="card"><div class="row"><span>减少动态效果</span><input id="reducedMotion" type="checkbox" onchange="set('reducedMotion',this.checked)"></div></div>
+
+<div class="sec">立体</div>
+<div class="card">
+  <div class="row"><span>双眼立体</span><input id="stereo" type="checkbox" onchange="set('stereo',this.checked)"></div>
+  <div class="sl"><label><span>背景视差</span><span id="sbgv" class="val"></span></label><input id="stereoBg" type="range" min="-40" max="40" step="1" oninput="onSbg(this)" onchange="set('stereoBg',this.value)"></div>
+  <div class="sl"><label><span>歌词视差</span><span id="sdv" class="val"></span></label><input id="stereoDepth" type="range" min="-40" max="40" step="1" oninput="onSd(this)" onchange="set('stereoDepth',this.value)"></div>
+</div>
+
+<div class="danger" id="resetEl" onclick="askReset()">恢复默认设置</div>
+
+<script>
+var STYLES=[["classic","流光","逐字微光"],["cadenza","心象","意境排布"],["partita","云阶","错落词阶"],["claddagh","回环","环形流转"],["tilt","倾诉","错落排版"],["diorama","镜台","三维舞台"],["pendolo","时计","时针律动"],["sonnet","商籁","诗句叙事"],["tempera","凝彩","层叠绘境"],["lumiere","绘光","舞台光束"],["hanabi","花火","花火绽放"],["still","静止","静谧阅读"]];
+var BGS=[["common","几何"],["latent","隐现"],["monet","莫奈"],["nomand","游牧"],["sora","空"]];
+var RES=[["1.5","高（1.5×）"],["1","标准（1×）"],["0.75","低（0.75×）"]];
+var FPS=["30","60","120"];
+var S={mode:"classic",resolution:"0.75",textScale:1,offsetMs:0,reducedMotion:false,fps:60,background:"common",stereo:false,stereoDepth:14,stereoBg:-14};
+function br(){return window.FoliaSettingsBridge}
+function set(k,v){try{br().set(k,String(v))}catch(e){}}
+function op(){try{br().openParameters()}catch(e){}}
+function closeIt(){try{br().close()}catch(e){}}
+var armed=false;
+function askReset(){var el=document.getElementById("resetEl");if(armed){armed=false;el.textContent="恢复默认设置";try{br().reset()}catch(e){}}else{armed=true;el.textContent="再点一次确认恢复默认 · 样式、背景、字号和各样式参数将恢复默认"}}
+function onTs(el){document.getElementById("tsv").textContent=Math.round(el.value*100)+"%"}
+function onOv(el){var v=Math.round(el.value/50)*50;document.getElementById("ov").textContent=(v>=0?"+":"")+v+" ms"}
+function onSd(el){var v=Math.round(el.value);document.getElementById("sdv").textContent=(v>0?"+":"")+v+" px"}
+function onSbg(el){var v=Math.round(el.value);document.getElementById("sbgv").textContent=(v>0?"+":"")+v+" px"}
+function fill(sel,arr){sel.innerHTML=arr.map(function(a){return '<option value="'+a[0]+'">'+a[1]+'</option>'}).join("")}
+function render(){
+  var g=document.getElementById("styles");
+  g.innerHTML=STYLES.map(function(a){return '<div class="chip'+(a[0]===S.mode?' on':'')+'" onclick="set(&quot;mode&quot;,&quot;'+a[0]+'&quot;)"><b>'+a[1]+'</b><span>'+a[2]+'</span></div>'}).join("");
+  document.getElementById("backgrounds").innerHTML=BGS.map(function(a){return '<div class="chip'+(a[0]===S.background?' on':'')+'" onclick="set(&quot;background&quot;,&quot;'+a[0]+'&quot;)"><b>'+a[1]+'</b></div>'}).join("");
+  fill(document.getElementById("resolution"),RES); document.getElementById("resolution").value=S.resolution;
+  fill(document.getElementById("fps"),FPS.map(function(f){return [f,f+" FPS"]})); document.getElementById("fps").value=String(S.fps);
+  var ts=document.getElementById("textScale"); ts.value=S.textScale; onTs(ts);
+  var ov=document.getElementById("offsetMs"); ov.value=S.offsetMs; onOv(ov);
+  document.getElementById("reducedMotion").checked=!!S.reducedMotion;
+  document.getElementById("stereo").checked=!!S.stereo;
+  var sd=document.getElementById("stereoDepth"); sd.value=S.stereoDepth; onSd(sd);
+  var sb=document.getElementById("stereoBg"); sb.value=S.stereoBg; onSbg(sb);
+  var sh=S.stereo?'block':'none'; document.getElementById('stereoBg').parentNode.style.display=sh; document.getElementById('stereoDepth').parentNode.style.display=sh;
+}
+window.melodiaUpdate=function(o){for(var k in o)S[k]=o[k];render()};
+try{window.melodiaUpdate(JSON.parse(br().getState()))}catch(e){render()}
+</script>
+</body></html>

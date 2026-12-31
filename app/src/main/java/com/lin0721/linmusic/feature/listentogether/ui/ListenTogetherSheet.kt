@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.listentogether.ui
 
 import android.widget.Toast
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,6 +70,7 @@ fun ListenTogetherSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(start = MelodiaSpacing.lg, end = MelodiaSpacing.lg, bottom = MelodiaSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(MelodiaSpacing.md)
         ) {

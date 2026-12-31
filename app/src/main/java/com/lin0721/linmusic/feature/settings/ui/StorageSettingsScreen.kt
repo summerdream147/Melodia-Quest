@@ -322,6 +322,7 @@ fun StorageSettingsView(viewModel: SettingsViewModel, context: Context) {
                             }
                         }
                         .navigationBarsPadding()
+                        .padding(bottom = LocalBottomOverlayInset.current)
                         .padding(start = MelodiaSpacing.lg, end = MelodiaSpacing.lg, bottom = MelodiaSpacing.lg)
                 ) {
                     Text(

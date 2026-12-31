@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.core.ui.components
 
 import android.graphics.Bitmap
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -91,7 +92,8 @@ fun LoginBottomSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MelodiaSpacing.lg)
-                .padding(bottom = 64.dp),
+                .padding(bottom = 64.dp)
+                .padding(bottom = LocalBottomOverlayInset.current),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AnimatedVisibility(

@@ -42,7 +42,9 @@ fun FullScreenLyricsHeader(
     onDragStart: () -> Unit,
     onDragRelease: (Float) -> Unit,
     showAiGuide: Boolean = false,
-    onToggleAiGuide: (() -> Unit)? = null
+    onToggleAiGuide: (() -> Unit)? = null,
+    showTitle: Boolean = true,
+    onOpenMotionSettings: (() -> Unit)? = null
 ) {
     val configuration = LocalConfiguration.current
     val isLandscapeOrWide = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE || configuration.screenWidthDp >= 600
@@ -79,34 +81,34 @@ fun FullScreenLyricsHeader(
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = artist,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 14.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        if (showTitle) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = artist,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.weight(1f))
         }
         Spacer(modifier = Modifier.width(12.dp))
-        if (onToggleAiGuide != null) {
-            MelodiaIconButton(onClick = onToggleAiGuide) {
+        if (onOpenMotionSettings != null) {
+            MelodiaIconButton(onClick = onOpenMotionSettings) {
                 Icon(
-                    imageVector = MelodiaIcons.Sparkle,
-                    contentDescription = S.player.aiGuide.buttonTitle,
-                    tint = if (showAiGuide) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    imageVector = MelodiaIcons.Settings,
+                    contentDescription = "歌词动效设置",
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(22.dp)
                 )
             }

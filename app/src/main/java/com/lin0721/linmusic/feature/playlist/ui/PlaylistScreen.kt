@@ -1061,6 +1061,7 @@ fun PlaylistScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
+                        .padding(bottom = LocalBottomOverlayInset.current)
                         .padding(bottom = MelodiaSpacing.md)
                 ) {
                     // 优先用专辑署名歌手，旧数据/歌单退回首曲歌手；多位时全部保留供选择

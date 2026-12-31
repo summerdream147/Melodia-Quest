@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.core.download.ui
 
 import androidx.compose.foundation.background
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -155,6 +156,7 @@ fun DownloadManagerSheet(
                 .fillMaxWidth()
                 .fillMaxHeight(0.85f)
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
         ) {
             val visible = tasks.filter(tab::matches)
 

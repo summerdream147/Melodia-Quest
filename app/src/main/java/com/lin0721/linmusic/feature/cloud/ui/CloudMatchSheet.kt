@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.cloud.ui
 
 import androidx.compose.animation.AnimatedContent
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -93,6 +94,7 @@ fun CloudMatchSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             Text(

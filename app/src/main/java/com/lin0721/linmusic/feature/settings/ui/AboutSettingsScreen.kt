@@ -251,6 +251,7 @@ fun AboutSettingsView(viewModel: SettingsViewModel) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .navigationBarsPadding()
+                                .padding(bottom = LocalBottomOverlayInset.current)
                                 .padding(start = MelodiaSpacing.lg, end = MelodiaSpacing.lg, bottom = MelodiaSpacing.lg)
                         ) {
                             Text(

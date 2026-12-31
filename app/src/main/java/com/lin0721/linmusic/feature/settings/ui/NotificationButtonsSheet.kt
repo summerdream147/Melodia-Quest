@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import androidx.annotation.DrawableRes
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -160,6 +161,7 @@ fun NotificationButtonsSheet(
                 .heightIn(max = maxSheetContentHeight)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(horizontal = MelodiaSpacing.lg)
                 .padding(bottom = MelodiaSpacing.lg)
         ) {

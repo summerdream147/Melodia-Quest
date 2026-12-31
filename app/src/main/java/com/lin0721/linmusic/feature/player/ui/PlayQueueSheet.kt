@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.player.ui
 
 import androidx.compose.animation.animateColorAsState
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
@@ -461,7 +462,7 @@ fun PlayQueueSheet(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = 8.dp)
+                    contentPadding = PaddingValues(bottom = 8.dp + LocalBottomOverlayInset.current)
                 ) {
                 // 1. "已播放" (仅在非漫游且非私人FM模式下显示)
                 if (!isRoaming && !isPersonalFm && currentIndex > 0) {
@@ -881,7 +882,8 @@ private fun BottomActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MelodiaSpacing.md, vertical = 12.dp),
+            .padding(horizontal = MelodiaSpacing.md, vertical = 12.dp)
+            .padding(bottom = LocalBottomOverlayInset.current),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         val isRoaming = playContext == "similar_roaming"

@@ -1391,6 +1391,7 @@ private fun DailyRecommendHeaderMoreSheet(
                 .nestedScroll(nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             if (hasSongs) {

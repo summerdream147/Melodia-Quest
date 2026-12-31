@@ -2,6 +2,9 @@ package com.lin0721.linmusic.feature.player.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,6 +16,8 @@ import org.koin.androidx.compose.koinViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +46,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -147,6 +153,23 @@ fun FullScreenLyricsView(
     val fullScreenLyricAutoHideControls by settingsPreferences.fullScreenLyricAutoHideControls.collectAsStateWithLifecycle(initialValue = false)
     val fullScreenLyricCenterFirstLine by settingsPreferences.fullScreenLyricCenterFirstLine.collectAsStateWithLifecycle(initialValue = false)
     val fullScreenLyricKeepScreenOn by settingsPreferences.fullScreenLyricKeepScreenOn.collectAsStateWithLifecycle(initialValue = false)
+    val lyricMotionStyle by settingsPreferences.lyricMotionStyle.collectAsStateWithLifecycle(initialValue = "pop")
+    val foliaMode by settingsPreferences.foliaMode.collectAsStateWithLifecycle(initialValue = "classic")
+    val foliaResolution by settingsPreferences.foliaResolution.collectAsStateWithLifecycle(initialValue = "0.75")
+    val foliaTextScale by settingsPreferences.foliaTextScale.collectAsStateWithLifecycle(initialValue = 1f)
+    val foliaOffsetMs by settingsPreferences.foliaOffsetMs.collectAsStateWithLifecycle(initialValue = 0)
+    val foliaReducedMotion by settingsPreferences.foliaReducedMotion.collectAsStateWithLifecycle(initialValue = false)
+    val foliaFps by settingsPreferences.foliaFps.collectAsStateWithLifecycle(initialValue = 60)
+    val foliaBackground by settingsPreferences.foliaBackground.collectAsStateWithLifecycle(initialValue = "common")
+    val foliaTunings by settingsPreferences.foliaTunings.collectAsStateWithLifecycle(initialValue = "{}")
+    val foliaStereo by settingsPreferences.foliaStereo.collectAsStateWithLifecycle(initialValue = true)
+    val foliaStereoDepth by settingsPreferences.foliaStereoDepth.collectAsStateWithLifecycle(initialValue = 14f)
+    val foliaStereoBg by settingsPreferences.foliaStereoBg.collectAsStateWithLifecycle(initialValue = -14f)
+    var showFoliaSettings by remember { mutableStateOf(false) }
+    var showFoliaParameters by remember { mutableStateOf(false) }
+    val settingsSlide by animateFloatAsState(targetValue = if (showFoliaSettings) 0f else 1f, animationSpec = tween(260, easing = FastOutSlowInEasing), label = "settingsSlide")
+    val paramsSlide by animateFloatAsState(targetValue = if (showFoliaParameters) 0f else 1f, animationSpec = tween(260, easing = FastOutSlowInEasing), label = "paramsSlide")
+    androidx.activity.compose.BackHandler(enabled = showFoliaSettings || showFoliaParameters) { }
     // 状态栏随控件隐藏时仍需避开挖孔摄像头
     val topSafeInsets = WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top)
     var areControlsVisible by remember { mutableStateOf(true) }
@@ -235,7 +258,7 @@ fun FullScreenLyricsView(
     val dragState = rememberFullScreenLyricsDragState(
         lazyListState = lazyListState,
         onClose = onClose,
-        onDragClose = onDragClose,
+        onDragClose = { if (!showFoliaSettings && !showFoliaParameters) onDragClose() },
         screenHeightPx = screenHeightPx
     )
 
@@ -319,7 +342,7 @@ fun FullScreenLyricsView(
         modifier = Modifier
             .fillMaxSize()
             .onSizeChanged { dragState.onScreenHeightChange(it.height.toFloat()) }
-            .nestedScroll(dragState.nestedScrollConnection)
+            .then(if (showFoliaSettings || showFoliaParameters) Modifier else Modifier.nestedScroll(dragState.nestedScrollConnection))
             .graphicsLayer {
                 translationY = dragState.offsetY
             }
@@ -334,6 +357,8 @@ fun FullScreenLyricsView(
             }
     ) {
 
+            Box(modifier = Modifier.fillMaxSize()) {
+            if (true) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -343,46 +368,27 @@ fun FullScreenLyricsView(
                     .windowInsetsPadding(topSafeInsets)
             ) {
                 val lyricsList: @Composable (Modifier) -> Unit = { listModifier ->
-                    FullScreenLyricsList(
-                        centerFirstLine = fullScreenLyricCenterFirstLine,
-                        modifier = listModifier,
+                    FoliaLyricsView(
                         lyrics = lyrics,
-                        currentIndex = currentIndex,
-                        activeIndices = activeIndices,
-                        isLoading = isLoading,
-                        isUserScrolling = isUserScrolling,
-                        highlightColor = highlightColor,
-                        sungColor = sungColor,
-                        harmonySungColor = harmonySungColor,
-                        harmonyUnsungColor = harmonyUnsungColor,
-                        translationColor = translationColor,
-                        romanizationColor = romanizationColor,
-                        currentPositionProvider = lyricPositionProvider,
-                        lazyListState = lazyListState,
-                        viewportHeightPx = dragState.viewportHeightPx,
-                        onViewportHeightChange = { height -> dragState.onViewportHeightChange(height) },
-                        gestureModifier = gestureModifier,
-                        fontSize = effectiveLyricTextSize,
-                        lyricsStyle = rememberPluginLyricsStyle(),
-                        alignment = fullScreenLyricAlignment,
-                        secondaryMode = fullScreenLyricSecondaryMode,
-                        lineSpacing = fullScreenLyricLineSpacing,
-                        secondarySpacing = fullScreenLyricSecondarySpacing,
-                        advancedKaraokeEffect = fullScreenKaraokeAdvancedEffect,
-                        springScrollEnabled = fullScreenLyricSpringScroll,
-                        isPlaying = isPlaying,
-                        onSeek = handleSeek,
-                        onLyricClick = { line ->
-                            if (fullScreenLyricAutoHideControls && areControlsVisible) {
-                                // 当控制栏显示时，轻触屏幕任意区域（包括歌词行）均立即隐藏控制栏，且不误触跳转进度
-                                autoHideJob?.cancel()
-                                areControlsVisible = false
-                            } else {
-                                // 控制栏处于隐藏状态（或未开启自动隐藏）时，点击歌词行正常跳转播放进度
-                                timerJob?.cancel()
-                                handleSeek(line.timeMs)
-                            }
-                        }
+                        currentPositionProvider = currentPositionProvider,
+                        isPlayingProvider = { isPlaying },
+                        mode = foliaMode,
+                        resolution = foliaResolution,
+                        textScale = foliaTextScale,
+                        offsetMs = foliaOffsetMs,
+                        reducedMotion = foliaReducedMotion,
+                        fps = foliaFps,
+                        background = foliaBackground,
+                        tunings = foliaTunings,
+                        title = title,
+                        artist = artist,
+                        coverUrl = coverUrl,
+                        trackId = songId?.toString() ?: "",
+                        durationMs = duration,
+                        stereo = foliaStereo,
+                        stereoDepth = foliaStereoDepth,
+                        stereoBg = foliaStereoBg,
+                        modifier = listModifier
                     )
                 }
 
@@ -413,36 +419,6 @@ fun FullScreenLyricsView(
                         )
                     }
                 } else {
-                AnimatedVisibility(
-                    visible = areControlsVisible,
-                    enter = fadeIn(uiTween(260)) + slideInVertically(uiTween(260)) { -it / 3 },
-                    exit = fadeOut(uiTween(220)) + slideOutVertically(uiTween(220)) { -it / 3 },
-                    modifier = Modifier.pointerInput(fullScreenLyricAutoHideControls) {
-                        if (fullScreenLyricAutoHideControls) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    awaitPointerEvent()
-                                    scheduleAutoHide()
-                                }
-                            }
-                        }
-                    }
-                ) {
-                    FullScreenLyricsHeader(
-                        title = title,
-                        artist = artist,
-                        onClose = onClose,
-                        onMoreClick = onMoreClick,
-                        onDragDelta = { delta -> dragState.onHeaderDrag(delta) },
-                        onDragStart = { dragState.onHeaderDragStart() },
-                        onDragRelease = { velocity -> dragState.handleDragRelease(velocity = velocity) },
-                        showAiGuide = showAiGuide,
-                        onToggleAiGuide = {
-                            showAiGuide = !showAiGuide
-                            revealControls()
-                        }
-                    )
-                }
 
                 val aiGuideEnterSpec = uiTween<Float>(200)
                 val aiGuideExitSpec = uiTween<Float>(160)
@@ -465,11 +441,13 @@ fun FullScreenLyricsView(
                     }
                 }
 
+                }
+            }
                 AnimatedVisibility(
                     visible = areControlsVisible,
-                    enter = fadeIn(uiTween(260)) + slideInVertically(uiTween(260)) { it / 3 },
-                    exit = fadeOut(uiTween(220)) + slideOutVertically(uiTween(220)) { it / 3 },
-                    modifier = Modifier.pointerInput(fullScreenLyricAutoHideControls) {
+                    enter = fadeIn(uiTween(260)) + slideInVertically(uiTween(260)) { -it / 3 },
+                    exit = fadeOut(uiTween(220)) + slideOutVertically(uiTween(220)) { -it / 3 },
+                    modifier = Modifier.align(Alignment.TopStart).pointerInput(fullScreenLyricAutoHideControls) {
                         if (fullScreenLyricAutoHideControls) {
                             awaitPointerEventScope {
                                 while (true) {
@@ -480,31 +458,92 @@ fun FullScreenLyricsView(
                         }
                     }
                 ) {
-                    val lyricButtonLayout by settingsPreferences.playerButtonLayout
-                        .collectAsStateWithLifecycle(initialValue = PlayerButtonLayout.DEFAULT)
-                    FullScreenControls(
-                        isPlaying = isPlaying,
-                        currentPositionProvider = currentPositionProvider,
-                        duration = duration,
-                        onSeek = handleSeek,
-                        onTogglePlay = onTogglePlay,
-                        onPlayNext = onPlayNext,
-                        onPlayPrevious = onPlayPrevious,
-                        playMode = playMode,
-                        onToggleShuffle = onToggleShuffle,
-                        onToggleRepeat = onToggleRepeat,
-                        secondaryMode = fullScreenLyricSecondaryMode,
-                        hasTranslation = hasTranslation,
-                        hasRoma = hasRoma,
-                        onToggleSecondaryMode = handleToggleSecondaryMode,
-                        onShareLyrics = handleShareLyrics,
-                        onLyricsSettingsClick = { showSettingsSheet = true },
-                        isPersonalFm = isPersonalFm,
-                        onTrashFm = onTrashFm,
-                        playerButtonLayout = lyricButtonLayout
+                    FullScreenLyricsHeader(
+                        title = title,
+                        artist = artist,
+                        showTitle = false,
+                        onOpenMotionSettings = { showFoliaSettings = true },
+                        onClose = onClose,
+                        onMoreClick = onMoreClick,
+                        onDragDelta = { delta -> dragState.onHeaderDrag(delta) },
+                        onDragStart = { dragState.onHeaderDragStart() },
+                        onDragRelease = { velocity -> dragState.handleDragRelease(velocity) },
+                        showAiGuide = showAiGuide,
+                        onToggleAiGuide = {
+                            showAiGuide = !showAiGuide
+                            revealControls()
+                        }
                     )
                 }
+            }
+
+            run {
+                Row(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 1f - settingsSlide; translationX = settingsSlide * size.width }.zIndex(if (showFoliaSettings || settingsSlide < 1f) 1f else -1f)) {
+                    Box(modifier = Modifier.weight(2f).fillMaxHeight())
+                    FoliaMotionSettingsPanel(
+                        modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)),
+                        mode = foliaMode,
+                        resolution = foliaResolution,
+                        textScale = foliaTextScale,
+                        offsetMs = foliaOffsetMs,
+                        reducedMotion = foliaReducedMotion,
+                        fps = foliaFps,
+                        background = foliaBackground,
+                        stereo = foliaStereo,
+                        stereoDepth = foliaStereoDepth,
+                        stereoBg = foliaStereoBg,
+                        onModeChange = { m -> scope.launch { settingsPreferences.saveFoliaMode(m) } },
+                        onResolutionChange = { r -> scope.launch { settingsPreferences.saveFoliaResolution(r) } },
+                        onTextScaleChange = { v -> scope.launch { settingsPreferences.saveFoliaTextScale(v) } },
+                        onOffsetMsChange = { v -> scope.launch { settingsPreferences.saveFoliaOffsetMs(v) } },
+                        onReducedMotionChange = { v -> scope.launch { settingsPreferences.saveFoliaReducedMotion(v) } },
+                        onFpsChange = { v -> scope.launch { settingsPreferences.saveFoliaFps(v) } },
+                        onBackgroundChange = { v -> scope.launch { settingsPreferences.saveFoliaBackground(v) } },
+                        onStereoChange = { v -> scope.launch { settingsPreferences.saveFoliaStereo(v) } },
+                        onStereoDepthChange = { v -> scope.launch { settingsPreferences.saveFoliaStereoDepth(v) } },
+                        onStereoBgChange = { v -> scope.launch { settingsPreferences.saveFoliaStereoBg(v) } },
+                        onOpenParameters = {
+                            showFoliaSettings = false
+                            showFoliaParameters = true
+                        },
+                        onReset = {
+                            scope.launch {
+                                settingsPreferences.saveFoliaMode("classic")
+                                settingsPreferences.saveFoliaResolution("0.75")
+                                settingsPreferences.saveFoliaTextScale(1f)
+                                settingsPreferences.saveFoliaOffsetMs(0)
+                                settingsPreferences.saveFoliaReducedMotion(false)
+                                settingsPreferences.saveFoliaFps(60)
+                                settingsPreferences.saveFoliaBackground("common")
+                                settingsPreferences.saveFoliaTunings("{}")
+                                settingsPreferences.saveFoliaStereo(true)
+                                settingsPreferences.saveFoliaStereoDepth(14f)
+                                settingsPreferences.saveFoliaStereoBg(-14f)
+                            }
+                        },
+                        onDismiss = { showFoliaSettings = false }
+                    )
                 }
+            }
+
+            if (showFoliaParameters) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.weight(2f).fillMaxHeight())
+                    FoliaParametersView(
+                        lyrics = lyrics,
+                        mode = foliaMode,
+                        textScale = foliaTextScale,
+                        offsetMs = foliaOffsetMs,
+                        reducedMotion = foliaReducedMotion,
+                        fps = foliaFps,
+                        background = foliaBackground,
+                        tunings = foliaTunings,
+                        onTuning = { json -> scope.launch { settingsPreferences.saveFoliaTunings(json) } },
+                        onClose = { showFoliaParameters = false; showFoliaSettings = true },
+                        modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp))
+                    )
+                }
+            }
             }
 
         if (showSettingsSheet) {
@@ -562,6 +601,10 @@ fun FullScreenLyricsView(
                 keepScreenOn = fullScreenLyricKeepScreenOn,
                 onKeepScreenOnChange = { enabled ->
                     scope.launch { settingsPreferences.saveFullScreenLyricKeepScreenOn(enabled) }
+                },
+                motionStyle = lyricMotionStyle,
+                onMotionStyleChange = { style ->
+                    scope.launch { settingsPreferences.saveLyricMotionStyle(style) }
                 },
                 onDismiss = { showSettingsSheet = false }
             )

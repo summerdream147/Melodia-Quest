@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import android.os.Build
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -401,6 +402,7 @@ private fun CustomAccentSheet(isDark: Boolean, initial: Color, onDismiss: () -> 
                 .fillMaxWidth()
                 .padding(horizontal = MelodiaSpacing.lg)
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             Text(

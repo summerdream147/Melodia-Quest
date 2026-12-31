@@ -357,6 +357,7 @@
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
-    </application>
+        <activity android:name=".StereoDemoActivity" android:exported="true" />
+  </application>
 
 </manifest>

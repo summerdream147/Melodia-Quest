@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.artist.ui
 
 import androidx.compose.foundation.clickable
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -86,6 +87,7 @@ fun ArtistMoreMenuSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(horizontal = MelodiaSpacing.lg, vertical = MelodiaSpacing.md)
         ) {
             Text(

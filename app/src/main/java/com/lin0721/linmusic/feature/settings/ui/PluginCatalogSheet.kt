@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,6 +79,7 @@ internal fun PluginCatalogSheet(controller: PluginSettingsController, onDismiss:
                 .fillMaxWidth()
                 .padding(horizontal = MelodiaSpacing.lg)
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             Text(p.catalogTitle, color = MelodiaColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)

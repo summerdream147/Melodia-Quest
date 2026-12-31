@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.listentogether.ui
 
 import android.widget.Toast
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -69,6 +70,7 @@ fun RoomSongPickerSheet(
                 .fillMaxWidth()
                 .fillMaxHeight(0.85f)
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
         ) {
             Text(
                 text = lt.pickerTitle,

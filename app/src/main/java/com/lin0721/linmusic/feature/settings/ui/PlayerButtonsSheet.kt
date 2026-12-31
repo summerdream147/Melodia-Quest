@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.settings.ui
 
 import androidx.compose.animation.AnimatedContent
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
@@ -231,6 +232,7 @@ fun PlayerButtonsSheet(
                 .nestedScroll(blockUpwardOverScroll)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(horizontal = MelodiaSpacing.lg)
                 .padding(bottom = MelodiaSpacing.lg)
         ) {

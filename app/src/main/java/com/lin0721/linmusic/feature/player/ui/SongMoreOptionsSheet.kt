@@ -1,6 +1,7 @@
 package com.lin0721.linmusic.feature.player.ui
 
 import android.content.Intent
+import com.lin0721.linmusic.LocalBottomOverlayInset
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -150,6 +151,7 @@ fun SongMoreOptionsSheet(
                 .nestedScroll(nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .padding(bottom = LocalBottomOverlayInset.current)
                 .padding(bottom = MelodiaSpacing.md)
         ) {
             // 头部：封面 + 歌曲名 + 歌手名
