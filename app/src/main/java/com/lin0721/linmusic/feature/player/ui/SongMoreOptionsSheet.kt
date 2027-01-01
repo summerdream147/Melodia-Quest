@@ -455,6 +455,7 @@ fun SongMoreOptionsSheet(
                                     .fillMaxWidth()
                                     .verticalScroll(rememberScrollState())
                                     .navigationBarsPadding()
+                                    .padding(bottom = LocalBottomOverlayInset.current)
                                     .padding(start = MelodiaSpacing.lg, end = MelodiaSpacing.lg, bottom = MelodiaSpacing.lg)
                             ) {
                                 Text(
